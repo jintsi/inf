@@ -62,7 +62,9 @@ theorem forall_mem_dropLast_support_takeUntilP_not {p : G.Walk u v} :
 
 end Walk
 
-theorem ConnectedComponent.degree_toSimpleGraph {G : SimpleGraph V} (C : G.ConnectedComponent)
+namespace ConnectedComponent
+
+theorem degree_toSimpleGraph {G : SimpleGraph V} (C : G.ConnectedComponent)
     (v : C) [Fintype (C.toSimpleGraph.neighborSet v)] [Fintype (G.neighborSet ↑v)] :
     C.toSimpleGraph.degree v = G.degree v := by
   unfold ConnectedComponent.toSimpleGraph SimpleGraph.degree; apply Finset.card_nbij Subtype.val
@@ -71,4 +73,4 @@ theorem ConnectedComponent.degree_toSimpleGraph {G : SimpleGraph V} (C : G.Conne
   · intro w hw; rw (transparency := .default) [coe_neighborFinset]; simp_all
     change w ∈ C.supp; rw [← C.mem_supp_congr_adj hw]; exact v.prop
 
-end SimpleGraph
+end SimpleGraph.ConnectedComponent

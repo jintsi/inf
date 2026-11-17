@@ -117,11 +117,41 @@ theorem Zad4 [Fintype V] [DecidableEq V] {G : SimpleGraph V} [DecidableRel G.Adj
   have := ConnectedComponent.reachable_of_mem_supp (v := v) _ hw rfl
   exact isBridge_iff.mp h this
 
-/-
 theorem Zad5 [Fintype V] {G : SimpleGraph V} [G.LocallyFinite] (hb : G.IsBipartite)
     {d : ℕ} (hn : 2 ≤ d) (hr : G.IsRegularOfDegree d) : ∀ e ∈ G.edgeSet, ¬G.IsBridge e := by
   intro e he h; cases e with | h u v
   let G' := ((G.deleteEdges {s(u, v)}).connectedComponentMk v).toSimpleGraph
   apply IsBipartite.exists_isBipartiteWith at hb; rcases hb with ⟨s, t, hb⟩
-  have hb' : G'.IsBipartite := by
--/
+  wlog hv : v ∈ s generalizing s t
+  · apply this t s hb.symm; have := hb.mem_of_adj he; simp_all
+  let s' : Set ((G.deleteEdges {s(u, v)}).connectedComponentMk v) := Subtype.val ⁻¹' s
+  let t' : Set ((G.deleteEdges {s(u, v)}).connectedComponentMk v) := Subtype.val ⁻¹' t
+  have hb' : G'.IsBipartiteWith s' t' := by
+    use hb.disjoint.preimage _; simp [G', ConnectedComponent.toSimpleGraph_adj]
+    intro a _ b _ hab _ _; exact hb.mem_of_adj hab
+  classical
+  have ht : ∑ a ∈ t', G'.degree a = Fintype.card t' * d := by
+    rw [Finset.sum_eq_card_nsmul (b := d)]; · simp
+    simp_rw [G', ConnectedComponent.degree_toSimpleGraph]; simp [t']
+    intro a ha hat; simp [← hr.degree_eq a, ← card_neighborFinset_eq_degree]
+    congr 1; ext b; simp; intro hab; constructor; swap
+    · intro rfl; exfalso; exact hb.disjoint.notMem_of_mem_left hv hat
+    intro rfl; exfalso; exact isBridge_iff.mp h (ConnectedComponent.exact ha)
+  have hs : ∑ a ∈ s', G'.degree a + 1 = Fintype.card s' * d := by
+    trans ∑ a ∈ s', (G'.degree a + if a = v then 1 else 0)
+    · symm; simp [Finset.sum_add_distrib, Finset.card_eq_one, Finset.ext_iff]
+      use v, rfl; simp [s']; intro v _ rfl; assumption
+    rw [Finset.sum_eq_card_nsmul (b := d)]; · simp
+    simp_rw [G', ConnectedComponent.degree_toSimpleGraph]; simp [s']
+    intro a ha has; simp [← hr.degree_eq a, ← card_neighborFinset_eq_degree]; split
+    · subst a; rw [← Finset.card_insert_of_notMem (a := u) (by simp)]
+      congr 1; ext b; simp; constructor
+      · rintro (rfl | ⟨h, -⟩); exact Adj.symm he; assumption
+      · grind
+    · rename_i hav; change Finset.card _ = _; congr 1; ext b; simp [hav]
+      intro hab rfl rfl
+      exact (isBipartiteWith_neighborSet_disjoint hb has).notMem_of_mem_left hab hv
+  rw [isBipartiteWith_sum_degrees_eq (by convert hb' <;> apply Set.coe_toFinset), ht] at hs
+  apply Nat.eq_sub_of_add_eq' at hs; rw [← tsub_mul, eq_comm] at hs
+  rw [Nat.eq_one_of_mul_eq_one_left hs] at hn
+  simp at hn
