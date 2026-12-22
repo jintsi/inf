@@ -52,6 +52,8 @@ import Inf.ALG2.Cwi5
 import Inf.ALG2.Cwi6
 
 import Inf.MD2.Cwi1
+import Inf.MD2.Cwi2
+import Inf.MD2.Cwi3
 
 /-! ### Status
 
