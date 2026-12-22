@@ -83,4 +83,4 @@ theorem Zad5b (h : k ≤ n) : Nat.stirlingFirst n k =
   · simp [Set.InjOn, insert_eq, -singleton_union]; intro x hx hx' y hy hy'
     rw [← disjUnion_eq_union, ← disjUnion_eq_union, disjUnion_inj_right]
       <;> simp [notMem_mono hx notMem_range_self, notMem_mono hy notMem_range_self]
-  · simp [disjoint_right]; intro y x hx hx' rfl; simp [insert_subset_iff]
+  · simp [disjoint_right]; intro x hx hx'; simp [insert_subset_iff]

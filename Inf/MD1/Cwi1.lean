@@ -9,22 +9,22 @@ import Mathlib.Data.Int.Interval
 `Finset.exists_ne_map_eq_of_card_lt_of_maps_to` -/
 theorem Fintype.exists_ne_map_eq_of_card_lt_of_maps_to [Fintype α] {s : Finset β}
     (hc : s.card < card α) {f : α → β} (hf : ∀ x, f x ∈ s) : ∃ x y, x ≠ y ∧ f x = f y := by
-  convert Finset.univ.exists_ne_map_eq_of_card_lt_of_maps_to hc ?hf <;> try simp [hf]; try rfl
+  convert Finset.univ.exists_ne_map_eq_of_card_lt_of_maps_to (f := f) hc ?hf <;> simp [hf]
 
 /-- Pigeonhole principle, halfway between `Fintype.exists_le_card_fiber_of_mul_le_card`
 and `Finset.exists_le_card_fiber_of_mul_le_card_of_maps_to` -/
-theorem Fintype.exists_le_card_fiber_of_mul_le_card_of_maps_to [Fintype α] [DecidableEq β]
-    {s : Finset β} {f : α → β} {n : ℕ} (hf : ∀ x, f x ∈ s) (hs : s.Nonempty)
-    (hn : s.card * n ≤ card α) : ∃ y ∈ s, n ≤ Finset.card {x | f x = y} := by
-  convert Finset.univ.exists_le_card_fiber_of_mul_le_card_of_maps_to ?hf hs hn; simpa
+theorem Fintype.exists_le_card_fiber_of_mul_le_card_of_maps_to {α β : Type*} [DecidableEq β]
+    [Fintype α] {s : Finset β} {f : α → β} {n : ℕ} (hf : ∀ x, f x ∈ s) (hs : s.Nonempty)
+    (hn : s.card * n ≤ card α) : ∃ y ∈ s, n ≤ Finset.card {x | f x = y} :=
+  Finset.univ.exists_le_card_fiber_of_mul_le_card_of_maps_to (by simpa) hs hn
 
-/-- Pigeonhole principle, halfway between `Finset.exists_le_card_fiber_of_mul_le_card_of_maps_to`
-and `Fintype.exists_le_card_fiber_of_mul_le_card` -/
-theorem Finset.exists_le_card_fiber_of_mul_le_card {α β : Type*} [DecidableEq β] [Fintype β]
-    {s : Finset α} (f : α → β) {n : ℕ} [Nonempty β] (hn : Fintype.card β * n ≤ s.card) :
-    ∃ y, n ≤ card {x ∈ s | f x = y} := by
-  convert s.exists_le_card_fiber_of_mul_le_card_of_maps_to ?hf univ_nonempty hn <;> try simp
-  rfl
+/-- Pigeonhole principle, halfway between `Finset.exists_le_sum_fiber_of_maps_to_of_nsmul_le_sum`
+and `Fintype.exists_le_sum_fiber_of_nsmul_le_sum` -/
+theorem Finset.exists_le_sum_fiber_of_nsmul_le_sum {α β M : Type*} [DecidableEq β] {s : Finset α}
+    [Fintype β] (f : α → β) {w : α → M} {b : M} [AddCommMonoid M] [LinearOrder M]
+    [IsOrderedCancelAddMonoid M] [Nonempty β] (hb : Fintype.card β • b ≤ ∑ x ∈ s, w x) :
+    ∃ y, b ≤ ∑ x ∈ s with f x = y, w x := by
+  convert s.exists_le_sum_fiber_of_maps_to_of_nsmul_le_sum (f := f) ?hf univ_nonempty hb <;> simp
 
 namespace MD1.Cwi1
 
@@ -137,8 +137,8 @@ theorem Zad8 {n : ℕ} [NeZero n] (f : Fin n → ℤ) :
     · wlog! hxy : x < y generalizing x y
       · exact this y x hne.symm h.symm (hne.lt_of_le' hxy)
       have : x + 1 ≤ y := by
-        rw! (castMode := .all) [show n = n - 1 + 1 by lia]
-        apply Fin.add_one_le_of_lt; convert hxy <;> lia
+        cases n; · simp
+        exact Fin.add_one_le_of_lt hxy
       exists x + 1, y, this
       rw [Fin.Icc_add_one_eq_Ioc (by lia), show Finset.Ioc x y = Finset.Icc 0 y \ Finset.Icc 0 x by
           rw [← Finset.coe_inj]; simp [Set.ext_iff, and_comm],
@@ -174,13 +174,12 @@ theorem Zad10 [Nonempty X] [Fintype X] [DecidableEq X] {F : Finset (Finset X)}
       _ = (∑ x ∈ F, x.card) * 2 := (Finset.sum_mul _ _ _).symm
       _ = (∑ x ∈ F, Finset.card {a : Finset X × X | (a.1 ∈ F ∧ a.2 ∈ a.1) ∧ a.1 = x}) * 2 := by
         simp; apply Finset.sum_congr rfl; intro x hx; apply Finset.card_nbij fun i => (x, i)
-          <;> simp [Set.MapsTo, Set.InjOn, Set.SurjOn, Set.subset_def]
-          <;> (intros; subst_vars; trivial)
-  -- kinda hacky way to get the * 2 through the pigeonhole,
-  -- should have probably used the weighted version
-  have ⟨x, h⟩ := (F' ×ˢ (.univ : Finset Bool)).exists_le_card_fiber_of_mul_le_card
-    (fun x => x.1.2) (n := F.card) (by simp; rwa [mul_comm])
+          <;> simp [Set.MapsTo, Set.InjOn, Set.SurjOn, Set.subset_def, hx]
+  -- have ⟨x, h⟩ := (F' ×ˢ (.univ : Finset Bool)).exists_le_card_fiber_of_mul_le_card
+  --   (fun x => x.1.2) (n := F.card) (by simp; rwa [mul_comm])
+  have ⟨x, h⟩ := F'.exists_le_sum_fiber_of_nsmul_le_sum Prod.snd (w := fun _ => 2) (b := F.card)
+    (by simp; rwa [mul_comm])
   exists x; convert h
-  simp [Finset.filter_product_left fun x' : Finset X × X => x'.2 = x, F', Finset.filter_filter]
+  simp [F', Finset.filter_filter]
   apply Finset.card_nbij fun s => (s, x) <;> simp [Set.MapsTo, Set.SurjOn, Set.subset_def]
-  intro s x hs hx rfl; trivial
+  intro; trivial

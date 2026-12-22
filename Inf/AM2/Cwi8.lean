@@ -58,7 +58,8 @@ theorem Zad3a : DifferentiableAt ℝ (fun (x, y) => √(x ^ 2 + y ^ 2)) p ↔ p 
     contrapose; intro rfl
     apply mt fun hf => hf.comp 0 (by fun_prop)
     simpa [Function.comp_def, sqrt_sq_eq_abs] using not_differentiableAt_abs_zero
-  mpr hp := by fun_prop (disch := simp_all [add_eq_zero_iff_of_nonneg, sq_nonneg, Prod.ext_iff])
+  mpr hp := by
+    fun_prop (disch := simp_all [add_eq_zero_iff_of_nonneg_left, sq_nonneg, Prod.ext_iff])
 
 theorem Zad3b_zero :
     (fun (x, y) => (x ^ 3 + y ^ 3) / (x ^ 2 + y ^ 2)) ((0, 0) : ℝ × ℝ) = 0 := by simp
@@ -74,13 +75,14 @@ theorem Zad3b {p : ℝ × ℝ} :
     have hmid := hf.comp_hasDerivAt_of_eq 0 ((hasDerivAt_id 0).prodMk (hasDerivAt_id 0)) rfl
     apply HasDerivAt.unique (by simp [Function.comp_def]; field_simp; apply hasDerivAt_id) at hmid
     revert hmid; rw [← (1, 1).fst_add_snd, map_add]; simp [← hx, ← hy]
-  mpr hp := by fun_prop (disch := simp_all [add_eq_zero_iff_of_nonneg, sq_nonneg, Prod.ext_iff])
+  mpr hp := by
+    fun_prop (disch := simp_all [add_eq_zero_iff_of_nonneg_left, sq_nonneg, Prod.ext_iff])
 
 theorem Zad3c_zero : (fun (x, y) => (x ^ 2 + y ^ 2) * sin (x ^ 2 + y ^ 2)⁻¹) (0, 0) = 0 := by simp
 
 theorem Zad3c : Differentiable ℝ (fun (x, y) => (x ^ 2 + y ^ 2) * sin (x ^ 2 + y ^ 2)⁻¹) := by
   intro p; by_cases! h : p ≠ 0
-  · fun_prop (disch := simp_all [add_eq_zero_iff_of_nonneg, sq_nonneg, Prod.ext_iff])
+  · fun_prop (disch := simp_all [add_eq_zero_iff_of_nonneg_left, sq_nonneg, Prod.ext_iff])
   subst h; use 0; simp [hasFDerivAt_iff_tendsto, Prod.norm_def]
   apply tendsto_const_nhds.squeeze (h := fun p => 2 * max |p.1| |p.2|)
   · exact ((continuous_fst.tendsto (0 : ℝ × ℝ)).abs_zero.max_self

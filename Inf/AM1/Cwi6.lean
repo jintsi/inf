@@ -48,9 +48,9 @@ theorem Zad1b (hx : -1 < x) : x / (1 + x) ≤ log (1 + x) ∧ log (1 + x) ≤ x 
 
 theorem Zad2 : UniformContinuous arctan := by
   apply LipschitzWith.uniformContinuous
-  apply lipschitzWith_of_nnnorm_deriv_le differentiable_arctan
+  apply lipschitzWith_of_nnNorm_deriv_le differentiable_arctan
   intro x; simp; apply inv_le_one_of_one_le₀
-  rw [nnnorm_of_nonneg (by positivity), ← NNReal.one_le_coe, NNReal.coe_mk]
+  rw [nnNorm_of_nonneg (by positivity), ← NNReal.one_le_coe, NNReal.coe_mk]
   simp [sq_nonneg]
 
 theorem Zad4 {a b : ℝ} {f : ℝ → ℝ} (hab : a < b) (hd : DifferentiableOn ℝ f (Set.Ioo a b))
@@ -58,7 +58,7 @@ theorem Zad4 {a b : ℝ} {f : ℝ → ℝ} (hab : a < b) (hd : DifferentiableOn 
   obtain ⟨c, hb⟩ := hb
   have hc : 0 ≤ c := (abs_nonneg _).trans (hb ((a + b) / 2) (by grind))
   apply LipschitzOnWith.uniformContinuousOn (K := ⟨c, hc⟩)
-  exact (convex_Ioo a b).lipschitzOnWith_of_nnnorm_deriv_le
+  exact (convex_Ioo a b).lipschitzOnWith_of_nnNorm_deriv_le
     (fun x hx => hd.differentiableAt (Ioo_mem_nhds hx.1 hx.2)) hb
 
 open Topology Filter

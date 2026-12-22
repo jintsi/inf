@@ -107,7 +107,7 @@ theorem Zad5ii [Fintype d] [DecidableEq d] : (hypercubeGraph d).diam = Fintype.c
   rw [diam_def]; trans ENat.toNat (⨆ p : _ × _, (hypercubeGraph d).dist p.1 p.2)
   · congr! with ⟨u, v⟩; rw [Reachable.coe_dist_eq_edist]; use hypercube_path u v
   have hb : BddAbove (Set.range fun p : _ × _ => (hypercubeGraph d).dist p.1 p.2) := by
-    use Fintype.card d; simp [upperBounds]; intro _ u v rfl; simp [hypercube_dist, card_le_univ]
+    use Fintype.card d; simp [upperBounds]; intro u v; simp [hypercube_dist, card_le_univ]
   rw [← ENat.natCast_iSup hb, ENat.toNat_natCast]; apply le_antisymm
   · apply ciSup_le; simp [hypercube_dist, card_le_univ]
   · apply le_ciSup_of_le hb (0, 1); simp [hypercube_dist]

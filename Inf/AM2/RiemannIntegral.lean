@@ -32,7 +32,7 @@ open Classical in
 noncomputable def intervalPartition : Prepartition (interval hab) where
   boxes := (Finset.range n).image (intervalBox hab hn)
   le_of_mem' := by
-    simpa [intervalBox, fun I J => (Box.le_TFAE I J).out 1 4, Pi.le_def, -le_add_iff_nonneg_right]
+    simpa [intervalBox, fun I J => (Box.le_tfae I J).out 1 4, Pi.le_def, -le_add_iff_nonneg_right]
       using fun i => intervalBox_bounds hab hn
   pairwiseDisjoint := by
     rw [Finset.coe_image, Finset.coe_range]; apply Set.Pairwise.image
@@ -162,7 +162,7 @@ theorem ContinuousOn.hasBoxIntegral_dim1 {f : ℝ → E} (hc : ContinuousOn f (S
     convert! setIntegral_map_equiv (MeasurableEquiv.funUnique Unit ℝ) f _
     exact (volume_preserving_funUnique Unit ℝ).map_eq.symm
   · apply hc.comp (continuousOn_apply () _)
-    simp [Set.MapsTo, Box.Icc]; tauto
+    simp [Set.MapsTo, Box.Icc, Pi.le_def, Unique.forall_iff]
 
 theorem ContinuousOn.tendsto_integralSum_intervalIntegral {f : ℝ → E}
     (hc : ContinuousOn f (Set.Icc a b)) (l : IntegrationParams := IntegrationParams.Riemann) :

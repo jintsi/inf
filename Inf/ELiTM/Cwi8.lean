@@ -19,8 +19,9 @@ alias Zad1b := finSumNatEquiv
 
 @[simp]
 theorem Zad1h : #NNReal = #ℝ := by
-  apply le_antisymm (mk_subtype_le _)
-  rw [le_def]; use fun r => ⟨r.exp, r.exp_nonneg⟩; intro r r'; simp
+  apply le_antisymm
+  · rw [le_def]; use NNReal.toReal; exact NNReal.coe_injective
+  · rw [le_def]; use fun r => .mk r.exp r.exp_nonneg; intro r r'; simp [NNReal.eq_iff]
 
 alias Zad2 := Equiv.Set.congr
 
@@ -86,7 +87,7 @@ theorem Zad5e : #{x : ℝ // ∃ n, ¬Irrational (x ^ (n + 1))} = ℵ₀ := by
     rw [Real.pow_rpow_inv_natCast, neg_neg]; simpa using le_of_not_ge hx
     simp
 
-theorem Zad5h : #(Polynomial ℚ) = ℵ₀ := by simp
+theorem Zad5h : #(Polynomial ℚ) = ℵ₀ := mk_eq_aleph0 _
 
 theorem Zad5i : #{f : ℕ → ℝ // Filter.atTop.EventuallyConst f} = 𝔠 := by
   trans #(ℝ × (ℕ →₀ ℝ)); swap; · simpa using mk_real

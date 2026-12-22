@@ -60,7 +60,7 @@ theorem Finpartition.card_of_parts [DecidableEq α] (s : Finset α) (k : ℕ) :
       · simp [Set.InjOn]; intro x hx y hy h; have ⟨i, hi⟩ := this x hx
         rw [← P.part_eq_of_mem hx (mem_of_mem_inter_left hi),
             ← P.part_eq_of_mem hy (mem_of_mem_inter_left (h ▸ hi))]
-      · simpa [nonempty_iff_ne_empty] using this
+      · simpa
   _ = _ + ∑ t ∈ {P : Finpartition s | #P.parts = k + 1}, #t.parts := by
     congr! with t ht; apply card_bij' (fun P _ => P.part a ∩ s) fun p hp => ofExistsUnique
       (t.parts.image fun x => if x = p then insert a x else x)
@@ -74,7 +74,7 @@ theorem Finpartition.card_of_parts [DecidableEq α] (s : Finset α) (k : ℕ) :
           suffices y = t.part x by simp [this]
           have : x ∈ y := by split at hxy <;> simp_all [ne_of_mem_of_not_mem hx ha]
           symm; exact t.part_eq_of_mem hy this)
-      (by simp; intro x hx; split <;> simp [t.ne_empty hx])
+      (by simp; intro x hx; split <;> simp [t.nonempty_of_mem_parts hx])
     · simp; intro P hP hPa hPt; rw! [← hPt]; ext1; simp [restrict]; rw [erase_eq_of_notMem]
       · simp [image_image]; rw [image_congr]; · exact Finset.image_id'
         simp [Set.EqOn]; intro x hx; split <;> rename_i hxs
@@ -102,7 +102,7 @@ theorem Finpartition.card_of_parts [DecidableEq α] (s : Finset α) (k : ℕ) :
     · simp; intro P hP hPa hPt; rw [← hPt]; simp [restrict]; and_intros
       · have ⟨b, hb, hba⟩ :=
           ((nontrivial_iff_ne_singleton (P.mem_part (mem_insert_self a s))).mpr hPa).exists_ne a
-        simp [Finset.ext_iff]; exact ⟨b, hb, s.mem_of_mem_insert_of_ne (P.part_subset a hb) hba⟩
+        simp [nonempty_def]; exact ⟨b, hb, s.mem_of_mem_insert_of_ne (P.part_subset a hb) hba⟩
       · use P.part a; simp
     · simp [restrict, Finpartition.ext_iff, image_image]; intro p hp; and_intros
       · simp at ht; rw [← ht, card_image_iff]; simp [Set.InjOn]
@@ -112,7 +112,7 @@ theorem Finpartition.card_of_parts [DecidableEq α] (s : Finset α) (k : ℕ) :
       · generalize hP : ofExistsUnique (image (fun x => if x = p then _ else x) t.parts) _ _ _ = P
         suffices {a} ∉ P.parts by contrapose this; simp [← this]
         subst hP; simp; intro x hx; split
-        simp [← singleton_union, ← not_nonempty_iff_eq_empty, t.nonempty_of_mem_parts hx]
+        simp [← singleton_union, t.nonempty_of_mem_parts hx]
         all_goals contrapose ha; subst ha; simpa using t.subset hx
       · rw [erase_eq_of_notMem, image_congr]; · exact image_id'
         · simp [Set.EqOn]; intro x hx; split; rw [insert_inter_of_notMem ha]
@@ -180,7 +180,7 @@ theorem Zad1 (h : 0 < n) : n.bell = ∑ i ∈ range n, (n - 1).choose i * i.bell
 theorem Zad2 (n k : ℕ) :
     (n + 1).stirlingSecond (k + 1) = ∑ i ≤ n, n.choose i * i.stirlingSecond k := by
   induction n generalizing k with
-  | zero => simp [← Nat.range_succ_eq_Iic, Nat.stirlingSecond_succ_succ]
+  | zero => simp [Nat.stirlingSecond_succ_succ]
   | succ n ih =>
     rcases k with (- | k)
     · simp [Nat.stirlingSecond_one_right, ← Nat.range_succ_eq_Iic, sum_range_succ']

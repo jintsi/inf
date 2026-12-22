@@ -46,9 +46,9 @@ theorem Zad7 {n : ℕ} (hn : n ≠ 0) : ∃! x ∈ Set.Ioo (0 : ℝ) 1, x ^ n - 
     fun y => fixedPoint_unique ?_
   · simp [ContractingWith, lipschitzWith_iff_dist_le_mul, -NNReal.coe_div, f, Subtype.dist_eq,
       -Set.mem_Icc, ← lipschitzOnWith_iff_dist_le_mul]; use by bound
-    apply (convex_Icc 0 1).lipschitzOnWith_of_nnnorm_deriv_le (by fun_prop)
+    apply (convex_Icc 0 1).lipschitzOnWith_of_nnNorm_deriv_le (by fun_prop)
     intro x hx; simp [f', ← Nat.cast_add_one, -Nat.cast_add]; field_simp
-    apply pow_le_one₀ (by simp); rw [x.nnnorm_of_nonneg hx.left, ← NNReal.coe_le_one]
+    apply pow_le_one₀ (by simp); rw [x.nnNorm_of_nonneg hx.left, ← NNReal.coe_le_one]
     exact hx.right
   all_goals
     intro h; have := h ▸ fixedPoint_isFixedPt _

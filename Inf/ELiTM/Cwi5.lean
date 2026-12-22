@@ -34,20 +34,19 @@ theorem Eq_antisymm (α : Sort*) : @Std.Antisymm α Eq where
   antisymm _ _ h _ := h
 
 alias Ne_symm := instSymmNe_mathlib
-theorem Ne_irrefl (α : Sort*) : @Std.Irrefl α Ne where
-  irrefl _ := Ne.irrefl
+alias Ne_irrefl := instIrreflNe_mathlib
 
-alias LT_trans := instIsTransLt
-alias LT_antisymm := instAntisymmLt
-alias LT_irrefl := instIrreflLt
+theorem LT_trans (α : Type*) [Preorder α] : IsTrans α (· < ·) := inferInstance
+theorem LT_antisymm (α : Type*) [Preorder α] : @Std.Antisymm α (· < ·) := inferInstance
+theorem LT_irrefl (α : Type*) [Preorder α] : @Std.Irrefl α (· < ·) := inferInstance
 
-alias LE_refl := instReflLe
-alias LE_trans := instIsTransLe
-alias LE_antisymm := instAntisymmLe
+theorem LE_refl (α : Type*) [Preorder α] : @Std.Refl α (· ≤ ·) := instReflLe
+theorem LE_trans (α : Type*) [Preorder α] : IsTrans α (· ≤ ·) := inferInstance
+theorem LE_antisymm (α : Type*) [PartialOrder α] : @Std.Antisymm α (· ≤ ·) := inferInstance
 
-theorem Subset_refl (α : Type*) : @Std.Refl (Set α) (· ⊆ ·) := LE_refl
-theorem Subset_trans (α : Type*) : IsTrans (Set α) (· ⊆ ·) := LE_trans
-theorem Subset_antisymm (α : Type*) : @Std.Antisymm (Set α) (· ⊆ ·) := LE_antisymm
+theorem Subset_refl (α : Type*) : @Std.Refl (Set α) (· ⊆ ·) := LE_refl _
+theorem Subset_trans (α : Type*) : IsTrans (Set α) (· ⊆ ·) := LE_trans _
+theorem Subset_antisymm (α : Type*) : @Std.Antisymm (Set α) (· ⊆ ·) := LE_antisymm _
 
 theorem Dvd_refl [Monoid α] : @Std.Refl α (· ∣ ·) := inferInstance
 alias Dvd_trans := instIsTransDvd

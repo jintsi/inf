@@ -69,12 +69,12 @@ theorem conj_conj {p : Partition n} : p.conj.conj = p := by
         _ ↔ _ = (a ::ₘ s).card := by congr!; simp
       rw [countP_eq_card]; simp; intro hx b hb; exact hx.trans_le (ha b hb)
     refine Eq.trans ?_ ih
-    simp [countP_map, ← Finset.range_val, ← Finset.filter_val]; congr! 4 with i hi k
+    simp [countP_map, ← Finset.range_val, ← Finset.filter_val]; congr! 3 with i hi k
+    · congr; simp_all; have : s ≠ 0 := by intro; simp_all
+      exact ha s.sup (sup_mem_of_ne_zero this)
     · by_cases h : k < a; case neg => simp [h]
       suffices countP (fun x => k < x) s = s.card by simp_all; grw [hi]
       simp [countP_eq_card]; intro b hb; exact h.trans_le (ha b hb)
-    · simp_all; have : s ≠ 0 := by intro; simp_all
-      exact ha s.sup (sup_mem_of_ne_zero this)
 
 @[simp]
 theorem card_conj_parts {p : Partition n} : p.conj.parts.card = p.parts.sup := by simp [conj_parts]
@@ -150,7 +150,7 @@ theorem Zad2a : (mk fun n => (Fintype.card n.Partition : R))
     = ∏' (i : ℕ), ∑' (j : ℕ), X ^ ((i + 1) * j) := by
   convert genFun_eq_tprod fun _ _ => (1 : R) with i
   · ext; simp
-  rw [tsum_eq_zero_add']; · simp
+  rw [tsum_eq_zero_add']; · simp [genFunTerm_eq_tsum]
   simpa using summable_genFun_term (fun _ _ => (1 : R)) i
 
 omit [IsTopologicalSemiring R] in
@@ -177,37 +177,21 @@ theorem Zad2f : (mk fun n => (#{p : n.Partition | ∀ i ∈ p.parts, p.parts.cou
 
 end
 
-theorem Zad6_hasSum [CommSemiring R] [TopologicalSpace R]
-    : HasSum (fun m => (mk fun n => (n : R)) ^ m)
-    (mk fun n => ∑ m ∈ range (n + 1), ∑ k ∈ (range m).finsuppAntidiag n, ∏ i ∈ range m, k i) := by
-  rw [WithPiTopology.hasSum_iff_hasSum_coeff]; intro n; simp [coeff_pow]
-  apply hasSum_sum_of_ne_finset_zero; simp; intro m hm
-  norm_cast; rw [← Nat.cast_zero]; congr
-  apply sum_eq_zero; simp [Finset.subset_iff]; intro k hk _
-  contrapose! hk; simp [-ne_eq, Finset.prod_ne_zero_iff] at hk
-  suffices (range m).card • 1 ≤ (range m).sum k by simp at this; lia
-  apply card_nsmul_le_sum; simp_all [Nat.one_le_iff_ne_zero]
-
-theorem Zad6_eq_tsum [CommSemiring R] [TopologicalSpace R] [T2Space R] :
-    (mk fun n => ∑ m ∈ range (n + 1), ∑ k ∈ (range m).finsuppAntidiag n, ∏ i ∈ range m, (k i : R))
-    = ∑' (m : ℕ), (mk fun n => (n : R)) ^ m := Zad6_hasSum.tsum_eq.symm
-
-theorem Zad6_eq_inv [CommRing R] [TopologicalSpace R] [T2Space R] [IsTopologicalRing R] :
-    (mk fun n => ∑ m ∈ range (n + 1), ∑ k ∈ (range m).finsuppAntidiag n, ∏ i ∈ range m, (k i : R))
-    * (1 - mk fun n => (n : R)) = 1 := by
-  rw [mul_comm, Zad6_eq_tsum]
-  apply WithPiTopology.one_sub_mul_tsum_pow_of_constantCoeff_eq_zero; simp
-
-/-
 theorem Zad6 [CommRing R] :
     (mk fun n => ∑ m ∈ range (n + 1), ∑ k ∈ (range m).finsuppAntidiag n, ∏ i ∈ range m, (k i : R))
     * (1 - mk fun n => (n : R)) = 1 := by
-  ext n; simp [coeff_mul]; cases n with
-  | zero => simp
-  | succ n =>
-    simp [Nat.antidiagonal_eq_map']; rw [sum_range_succ']; simp [-neg_add_rev, neg_add_eq_zero]
-    sorry
--/
+  convert_to ← (mk fun n => ∑ m ∈ range (n + 1), coeff n ((mk fun n => (n : R)) ^ m)) * _ = 1
+  · congr!; simp [coeff_pow]
+  rw [mul_one_sub]; ext n
+  simp [coeff_mul, sum_mul]; rw [sub_eq_iff_eq_add', sum_range_succ']; simp
+  trans ∑ p ∈ antidiagonal n, ∑ m ∈ range n, coeff p.1 ((PowerSeries.mk fun n ↦ (n : R)) ^ m) * p.2
+  · rw [sum_comm]; congr! with m hm; simp [pow_succ, coeff_mul]
+  simp [Nat.sum_antidiagonal_eq_sum_range_succ_mk]; congr! 1 with i hi
+  simp [le_iff_eq_or_lt] at hi; rcases hi with rfl | hi
+  · simp
+  rw [← sub_eq_zero, sum_range_sub_sum_range hi]; apply sum_eq_zero; simp
+  intro m hm hi; apply mul_eq_zero_of_left; apply coeff_of_lt_order
+  grw [hi, ← le_order_pow_of_constantCoeff_eq_zero]; simp
 
 theorem Zad7 [CommRing R] (k : ℕ) : (mk fun n => n.stirlingSecond k : R⟦X⟧)
     = X ^ k * ∏ i ∈ range k, rescale (i + 1 : R) (mk 1) := by
@@ -225,7 +209,6 @@ theorem Zad7 [CommRing R] (k : ℕ) : (mk fun n => n.stirlingSecond k : R⟦X⟧
       intro s hs; rw [← prod_fiberwise_of_maps_to' (g := Prod.fst) (f := fun x => x)]
       · simp; congr! with i hi; trans #(range (s.toMultiset.count i)); swap; simp
         apply card_nbij' Prod.snd (i, ·) <;> simp_all [Set.MapsTo, Set.LeftInvOn]
-        intro _ _ _ rfl; assumption
       · simp; intro a b h; apply hs; rw [← Sym.mem_coe, ← Multiset.count_pos]; lia
     · simp +contextual [-mem_finsuppAntidiag, mem_finsuppAntidiag', Finset.subset_iff]
       intro s hs; change s.toMultiset.toFinsupp.sum (fun x => id) = n - k; simp

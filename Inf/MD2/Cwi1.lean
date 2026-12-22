@@ -97,7 +97,7 @@ theorem Zad4 [Fintype V] [DecidableEq V] {G : SimpleGraph V} [DecidableRel G.Adj
     (hv : ∀ v, Even (G.degree v)) : ∀ e ∈ G.edgeSet, ¬G.IsBridge e := by
   have h := hv
   intro e he; contrapose h; simp_rw [not_forall, Nat.not_even_iff_odd]
-  cases e with | h u v
+  cases e with | mk u v
   let G' := ((G.deleteEdges {s(u, v)}).connectedComponentMk v).toSimpleGraph
   classical have ⟨w, hwv, hw⟩ := G'.exists_ne_odd_degree_of_exists_odd_degree ⟨v,
     ConnectedComponent.connectedComponentMk_mem⟩ (by
@@ -119,7 +119,7 @@ theorem Zad4 [Fintype V] [DecidableEq V] {G : SimpleGraph V} [DecidableRel G.Adj
 
 theorem Zad5 [Fintype V] {G : SimpleGraph V} [G.LocallyFinite] (hb : G.IsBipartite)
     {d : ℕ} (hn : 2 ≤ d) (hr : G.IsRegularOfDegree d) : ∀ e ∈ G.edgeSet, ¬G.IsBridge e := by
-  intro e he h; cases e with | h u v
+  intro e he h; cases e with | mk u v
   let G' := ((G.deleteEdges {s(u, v)}).connectedComponentMk v).toSimpleGraph
   apply IsBipartite.exists_isBipartiteWith at hb; rcases hb with ⟨s, t, hb⟩
   wlog hv : v ∈ s generalizing s t
@@ -140,7 +140,7 @@ theorem Zad5 [Fintype V] {G : SimpleGraph V} [G.LocallyFinite] (hb : G.IsBiparti
   have hs : ∑ a ∈ s', G'.degree a + 1 = Fintype.card s' * d := by
     trans ∑ a ∈ s', (G'.degree a + if a = v then 1 else 0)
     · symm; simp [Finset.sum_add_distrib, Finset.card_eq_one, Finset.ext_iff]
-      use v, rfl; simp [s']; intro v _ rfl; assumption
+      use v, rfl; simp [s', hv]
     rw [Finset.sum_eq_card_nsmul (b := d)]; · simp
     simp_rw [G', ConnectedComponent.degree_toSimpleGraph]; simp [s']
     intro a ha has; simp [← hr.degree_eq a, ← card_neighborFinset_eq_degree]; split

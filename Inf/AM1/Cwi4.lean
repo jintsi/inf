@@ -102,7 +102,7 @@ theorem Zad8 {x : ℝ} : ContinuousAt (fun x => if Irrational x then 0 else x ^ 
   replace h1 := tendsto_nhds_unique' ?_ h1 (tendsto_nhdsWithin_of_tendsto_nhds h.tendsto)
   replace h2 := tendsto_nhds_unique' ?_ h2 (tendsto_nhdsWithin_of_tendsto_nhds h.tendsto)
   · exact sq_eq_zero_iff.mp (h1.trans h2.symm)
-  · convert dense_irrational.denseRange_val.nhdsWithin_neBot x; simp
+  · convert dense_irrational.denseRange_subtypeVal.nhdsWithin_neBot x; simp
   · convert Rat.denseRange_cast.nhdsWithin_neBot x; simp [Irrational, Set.range]
 
 theorem Zad9 : ∃ x ∈ Set.Ioo 0 1, exp (-x) = sin (π * x / 2) := by

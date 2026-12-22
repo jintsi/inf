@@ -36,8 +36,9 @@ theorem Zad1c : ∫ x in Set.Ioi 0, exp (-x) * sin (x / 2) = 2 / 5 := by
   rw [show 2 / 5 = 0 - -(2 / 5 * exp (-0) * (2 * sin (0 / 2) + cos (0 / 2))) by simp]
   apply MeasureTheory.integral_Ioi_of_hasDerivAt_of_tendsto'
     (f := fun x => -(2 / 5 * exp (-x) * (2 * sin (x / 2) + cos (x / 2))))
-  · intro x hx; convert DifferentiableAt.hasDerivAt ?_ using 1
+  · intro x hx; convert DifferentiableAt.hasDerivAt ?_
     · simp (maxDischargeDepth := 4) [differentiableAt_comp_neg, deriv_comp_neg]; ring
+    · infer_instance
     · fun_prop
   · apply integrable_of_isBigO_exp_neg zero_lt_one (by fun_prop)
     apply Asymptotics.isBigO_of_le

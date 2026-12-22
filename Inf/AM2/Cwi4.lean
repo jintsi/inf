@@ -181,7 +181,7 @@ theorem Zad5f : ¬Summable (fun (n : ℕ) => n * (cbrt (n ^ 3 + 1) - n)) (condit
 
 theorem Zad6 : Tendsto (fun n => 3 ^ n / n ^ 2026 : ℕ → ℝ) atTop atTop := by
   apply Tendsto.congr fun n => inv_div _ _
-  apply Tendsto.inv_tendsto_nhdsGT_zero; rw [tendsto_nhdsWithin_iff]; symm; and_intros
+  apply Tendsto.inv_nhdsGT_zero; rw [tendsto_nhdsWithin_iff]; symm; and_intros
   · filter_upwards [eventually_gt_atTop 0]; simp +contextual
   apply tendsto_pow_const_div_const_pow_of_one_lt; simp
 
@@ -218,7 +218,7 @@ theorem Zad8a : ¬Summable (fun (n : ℕ) => (-1) ^ n / (n + exp 1) ^ (n⁻¹ : 
   apply mt (tendsto_nhds_unique (b := 1)); simp only [zero_ne_one, imp_false, not_not]
   suffices Tendsto (fun (n : ℕ) => (n + exp 1) ^ (n⁻¹ : ℝ)) atTop (𝓝 1) from
     this.inv_one₀.comp (tendsto_const_mul_atTop' two_pos)
-  apply Tendsto.squeeze' (α := ℝ) (β := ℕ) (g := fun n => n ^ (1 / n : ℝ))
+  apply Tendsto.squeeze' (X := ℝ) (β := ℕ) (g := fun n => n ^ (1 / n : ℝ))
     (h := fun n => (2 * n) ^ (1 / n : ℝ))
   · exact tendsto_rpow_div.comp tendsto_natCast_atTop
   · convert (tendsto_rpow_div_mul_add 1 2⁻¹ 0 (by simp)).comp

@@ -10,10 +10,11 @@ theorem Orientation.volumeForm_sq_eq_det_gram [NormedAddCommGroup V] [InnerProdu
     {n : ℕ} [_i : Fact (finrank ℝ V = n)] (o : Orientation ℝ V (Fin n)) (v : Fin n → V) :
     o.volumeForm v ^ 2 = (gram ℝ v).det := by
   rcases n with _ | n
-  · simp [o.volumeForm_def, Or.by_cases]; split <;> simp
+  · simp [volumeForm, Or.by_cases]; split <;> simp
   have := FiniteDimensional.of_finrank_eq_succ _i.elim
   have b := stdOrthonormalBasis ℝ V; rw [_i.elim] at b
-  simp [gram_eq_conjTranspose_mul b, ← sq, sq_eq_sq_iff_abs_eq_abs, o.volumeForm_robust' b]; rfl
+  simp [gram_eq_conjTranspose_mul b, -transpose_of, ← sq,
+    sq_eq_sq_iff_abs_eq_abs, o.volumeForm_robust' b]; rfl
 
 open MeasureTheory in
 attribute [local instance] Measure.Subtype.measureSpace in
@@ -24,7 +25,7 @@ theorem LinearIndependent.measure_parallelepiped_eq_sqrt_det_gram [NormedAddComm
     (h : LinearIndependent ℝ v) (_i : Fact (finrank ℝ ↥(Submodule.span ℝ (Set.range v)) = n) := by
       simp [fact_iff, finrank_span_eq_card])
     (fd := FiniteDimensional.span_of_finite ℝ (Set.finite_range v)) :
-    (Basis.span h).orientation.volumeForm.measure (parallelepiped fun i => ⟨v i,
+    (Basis.span h).orientation.volumeForm.measure (parallelepiped ℝ fun i => ⟨v i,
       Submodule.mem_span_of_mem ⟨i, rfl⟩⟩) = ENNReal.ofReal √(gram ℝ v).det := by
   rw [AlternatingMap.measure_parallelepiped]; congr; symm; rw [Real.sqrt_eq_cases]; left
   simp [← sq, Orientation.volumeForm_sq_eq_det_gram]; congr 1
@@ -48,7 +49,7 @@ def Zad4a := (Zad4a_li.measure_parallelepiped_eq_sqrt_det_gram (by
   simp [fact_iff, finrank_span_eq_card Zad4a_li])).trans (by
   simp [det_fin_two, PiLp.norm_sq_eq_of_L2, PiLp.inner_apply, Fin.sum_univ_three]; norm_num; rfl)
 
-theorem Zad4b : MeasureTheory.volume (parallelepiped
+theorem Zad4b : MeasureTheory.volume (parallelepiped ℝ
     ![!₂[(1 : ℝ), 0, 0], !₂[1, 1, 0], !₂[1, 1, 1]]) = 1 := by
   have _i : Fact (finrank ℝ (EuclideanSpace ℝ (Fin 3)) = 3) := by simp [fact_iff]
   rw [← Orientation.measure_eq_volume (EuclideanSpace.basisFun (Fin 3) ℝ).toBasis.orientation,

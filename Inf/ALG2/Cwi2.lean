@@ -58,7 +58,7 @@ instance _root_.isFiniteMeasureOnCompactsIccVolume {a b : α} [Preorder α] [Top
     [OrderClosedTopology α] [MeasureSpace α] [OpensMeasurableSpace α]
     [IsFiniteMeasureOnCompacts (volume : Measure α)] :
     IsFiniteMeasureOnCompacts (volume : Measure (Set.Icc a b)) :=
-  .comap' volume continuous_subtype_val (MeasurableEmbedding.subtype_coe measurableSet_Icc)
+  .comap' volume continuous_subtypeVal (MeasurableEmbedding.subtypeVal measurableSet_Icc)
 
 open MeasureTheory in
 attribute [local instance] Measure.Subtype.measureSpace in

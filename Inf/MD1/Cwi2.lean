@@ -251,11 +251,11 @@ theorem Zad10 (n k : ℕ) : ∑ i ≤ k, n.choose i * (n - i).choose (k - i) = 2
       · congr! 2 with t ht; simp [filter_filter] at *; congr; grind
       · simp [Set.MapsTo]
     _ = ∑ i ≤ k, ∑ t ∈ powersetCard i univ, #{s | #s = k - i ∧ Disjoint t s} := by
-      congr! with i hi t ht; apply card_nbij fun st => st.1 \ t <;> try first | infer_instance |
+      congr! with i hi t ht; apply card_nbij fun st => st.1 \ t <;> first | infer_instance |
         simp [Set.MapsTo, Set.InjOn, Set.SurjOn, Set.subset_def, disjoint_sdiff, F]
-      · intro s t hs h ht; simp_all [card_sdiff_of_subset]
-      · intro s t' hs ht' rfl s' t hs' ht'' rfl h; simp; rwa [← sdiff_left_inj ht' ht'']
-      · intro s hs hd; exists t ∪ s; simp_all [union_sdiff_cancel_left]
+      · intro s hs h; simp_all [card_sdiff_of_subset]
+      · intro s hs ht' s' hs' ht'' h; rwa [← sdiff_left_inj ht' ht'']
+      · intro s hs hd; exists t ∪ s; simp_all [hd.symm]
     _ = ∑ i ≤ k, ∑ t ∈ powersetCard i univ, #((univ \ t).powersetCard (k - i)) := by
       congr!; ext s; simp [disjoint_right, subset_iff]; tauto
     _ = ∑ i ≤ k, n.choose i * (n - i).choose (k - i) := by
@@ -269,7 +269,7 @@ theorem Zad11a (n : ℕ) : ∑ k ≤ n, k * n.choose k = n * 2 ^ (n - 1) := by
     have h1 := calc #F
       _ = ∑ s, #{sx ∈ F | sx.1 = s} := card_eq_sum_card_fiberwise (by simp [Set.MapsTo])
       _ = ∑ s : Finset (Fin n), #s := by congr with s; apply card_nbij Prod.snd
-          <;> simp [Set.MapsTo, Set.InjOn, Set.SurjOn, Set.subset_def, F] <;> grind only
+          <;> simp [Set.MapsTo, Set.InjOn, Set.SurjOn, Set.subset_def, F]
       _ = ∑ k ≤ n, n.choose k * k := by
         convert! sum_powerset_apply_card id using 2 <;> simp [Nat.range_succ_eq_Iic]
       _ = ∑ k ≤ n, k * n.choose k := by congr! 1; ring
@@ -290,7 +290,7 @@ theorem Zad11b {n : ℕ} (hn : 1 < n) : ∑ k ≤ n, k ^ 2 * n.choose k = (n + n
     have h1 := calc #F
       _ = ∑ s, #{sxy ∈ F | sxy.1 = s} := card_eq_sum_card_fiberwise (by simp [Set.MapsTo])
       _ = ∑ s : Finset (Fin n), #(s ×ˢ s) := by congr with s; apply card_nbij Prod.snd
-          <;> simp [Set.MapsTo, Set.InjOn, Set.SurjOn, Set.subset_def, F] <;> grind only
+          <;> simp [Set.MapsTo, Set.InjOn, Set.SurjOn, Set.subset_def, F]; tauto
       _ = ∑ k ≤ n, n.choose k * k ^ 2 := by
         convert! sum_powerset_apply_card (· ^ 2) using 2 <;> simp [sq, Nat.range_succ_eq_Iic]
       _ = ∑ k ≤ n, k ^ 2 * n.choose k := by grind

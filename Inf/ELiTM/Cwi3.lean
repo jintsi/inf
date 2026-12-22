@@ -40,7 +40,7 @@ theorem Zad6c [Nontrivial α] : ¬∀ a, ∀ A B : Set α, a ∈ A → A ≠ B �
 
 theorem Zad6d [Nontrivial α] : ¬∀ a, ∀ A B : Set α, a ∉ A → A ≠ B → a ∈ B := by
   have ⟨a, b, hab⟩ := exists_pair_ne α
-  simp; use a, ∅, Set.notMem_empty a, {b}, Set.empty_ne_singleton b; simpa
+  simp; use a, ∅, Set.notMem_empty a, {b}; simpa
 
 alias Zad6e := Set.mem_of_subset_of_mem
 

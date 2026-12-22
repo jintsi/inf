@@ -88,7 +88,7 @@ theorem Zad1f :
       (h := (fun s => 2 * s ^ 2 / exp s) ∘ (fun (x, y) => (x ^ 2 + y ^ 2)⁻¹))
   · apply Tendsto.comp (y := atTop)
     · convert tendsto_div_pow_mul_exp_add_atTop (1 / 2) 0 2 (by simp) using 2; ring
-    apply Tendsto.inv_tendsto_nhdsGT_zero
+    apply Tendsto.inv_nhdsGT_zero
     apply tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within
     · apply tendsto_nhdsWithin_of_tendsto_nhds; apply Continuous.tendsto' (by fun_prop); simp
     · filter_upwards [eventually_mem_nhdsWithin]; simp [-not_and, not_and_or]
@@ -118,7 +118,8 @@ theorem Zad1h : Tendsto (fun ((x, y) : ℝ × ℝ) => (x ^ 2 * y ^ 2 / (x ^ 4 + 
     (𝓝[≠] 0 ×ˢ atTop) (𝓝 0) := by
   apply tendsto_const_nhds.squeeze' (h := fun (x, y) => 2⁻¹ ^ |x|⁻¹)
   · apply Tendsto.comp (g := fun x => 2⁻¹ ^ |x|⁻¹) ?_ tendsto_fst
-    apply tendsto_abs_nhdsNE_zero.inv_tendsto_nhdsGT_zero.const_rpow_atTop_of_lt_one <;> norm_num
+    have := tendsto_abs_nhdsNE_zero.inv_nhdsGT_zero (K := ℝ)
+    apply this.const_rpow_atTop_of_lt_one <;> norm_num
   · filter_upwards with (x, y); positivity
   · filter_upwards [(eventually_gt_atTop 0).prod_inr _] with (x, y) hy; dsimp at *
     apply rpow_le_rpow <;> try positivity

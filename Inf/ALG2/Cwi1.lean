@@ -93,7 +93,7 @@ theorem ZadD4 [CommRing R] [Fintype n] [DecidableEq n] [Nonempty n] {M : Matrix 
     ext i j; rcases i with _ | i <;> simp [Matrix.mul_apply, h]; ring
   rw [this, det_mul]; apply dvd_mul_of_dvd_left
   rw [BlockTriangular.det_fintype (b := Option.isNone)]
-  · simp [toSquareBlock_def]; apply dvd_mul_of_dvd_right; convert dvd_rfl
+  · simp [toSquareBlock_def]; convert dvd_rfl
     convert det_diagonal (d := fun _ => (2 : R))
     · ext ⟨i, hi⟩ ⟨j, hj⟩; rcases i with _ | i; contradiction; rcases j with _ | j; contradiction
       simp [diagonal]

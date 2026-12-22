@@ -17,7 +17,10 @@ theorem Matrix.transpose_fin_three_of :
     transpose !![a, b, c; d, e, f; g, h, i] = !![a, d, g; b, e, h; c, f, i] := by
   ext i j; fin_cases i <;> fin_cases j <;> simp
 
-attribute [simp] Module.Basis.coePiBasisFun.toMatrix_eq_transpose
+@[simp]
+theorem Module.Basis.piBasisFun_toMatrix [CommSemiring R] [Finite ι] :
+    (Pi.basisFun R ι).toMatrix (ι' := ι') = Matrix.transpose ∘ Matrix.of := by
+  ext f i j; rfl
 
 /-- Construct a basis from basis vectors that form a nondegenerate matrix in a different basis
 (typically `Pi.basisFun`). -/
@@ -34,7 +37,7 @@ theorem Module.Basis.ofDetNeZero_toMatrix [CommRing R] [AddCommGroup M] [Module 
     [Fintype ι] [DecidableEq ι] (b : Basis ι R M) (v : ι → M) (hv : IsUnit (b.toMatrix v).det)
     (v' : ι' → M) : (b.ofDetNeZero v hv).toMatrix v' = (b.toMatrix v)⁻¹ * b.toMatrix v' := by
   ext i j; simp [ofDetNeZero, toMatrix_apply, Matrix.toLinearEquiv, ← LinearMap.toMatrix_symm,
-    LinearMap.toMatrix, Finsupp.single_eq_pi_single, Matrix.mulVec_apply, Matrix.mul_apply']
+    LinearMap.toMatrix, Finsupp.coe_single, Matrix.mulVec_apply, Matrix.mul_apply']
   rfl
 
 namespace ALG1.Cwi9
@@ -65,54 +68,47 @@ theorem Zad1c [CommRing R] [AddCommGroup M] [Module R M] (B : Basis (Fin 4) R M)
   apply B.repr.injective; ext i; simp; fin_cases i <;> simp; norm_num
 
 noncomputable abbrev Zad2a.B [CommRing R] :=
-  (Pi.basisFun R (Fin 2)).ofDetNeZero !![3, 1; 2, 1] (by norm_num [Matrix.det_fin_two])
+  (Pi.basisFun R (Fin 2)).ofDetNeZero (Matrix.of.symm !![3, 1; 2, 1])
+    (by norm_num [Matrix.det_fin_two])
 
 noncomputable abbrev Zad2a.C [Field K] [CharZero K] :=
-  (Pi.basisFun K (Fin 2)).ofDetNeZero !![1, -1; 2, 3] (by norm_num [Matrix.det_fin_two])
+  (Pi.basisFun K (Fin 2)).ofDetNeZero (Matrix.of.symm !![1, -1; 2, 3])
+    (by norm_num [Matrix.det_fin_two])
 
-set_option backward.isDefEq.respectTransparency.types false in
 theorem Zad2a.B_to_C [Field K] [CharZero K] :
     C.toMatrix (B (R := K)) = (5⁻¹ : K) • !![7, 4; 4, 3] := by
-  rw [ofDetNeZero_toMatrix]; norm_num [-Matrix.cons_transpose, Matrix.inv_def]
+  rw [ofDetNeZero_toMatrix]; norm_num [-Matrix.transpose_of, Matrix.inv_def]
 
-set_option backward.isDefEq.respectTransparency.types false in
 theorem Zad2a.C_to_B [Field K] [CharZero K] : B.toMatrix (C (K := K)) = !![3, -4; -4, 7] := by
-  rw [ofDetNeZero_toMatrix]; norm_num [-Matrix.cons_transpose, Matrix.inv_def]
+  rw [ofDetNeZero_toMatrix]; norm_num [-Matrix.transpose_of, Matrix.inv_def]
 
 noncomputable abbrev Zad2b.B [Field K] [CharZero K] :=
-  (Pi.basisFun K (Fin 3)).ofDetNeZero !![1, 1, 0; 0, 1, 1; 1, 0, 1]
+  (Pi.basisFun K (Fin 3)).ofDetNeZero (Matrix.of.symm !![1, 1, 0; 0, 1, 1; 1, 0, 1])
     (by simp [Matrix.det_fin_three])
 
 noncomputable abbrev Zad2b.C [Field K] [CharZero K] :=
-  (Pi.basisFun K (Fin 3)).ofDetNeZero !![2, 1, 1; 1, 2, 1; 1, 1, 2]
+  (Pi.basisFun K (Fin 3)).ofDetNeZero (Matrix.of.symm !![2, 1, 1; 1, 2, 1; 1, 1, 2])
     (by simp [Matrix.det_fin_three]; norm_num)
 
-set_option backward.isDefEq.respectTransparency.types false in
 theorem Zad2b.B_to_C [Field K] [CharZero K] :
     C.toMatrix (B (K := K)) = (2⁻¹ : K) • !![1, -1, 1; 1, 1, -1; -1, 1, 1] := by
-  rw [ofDetNeZero_toMatrix]
-  simp [-Matrix.cons_transpose, Matrix.inv_def, Matrix.det_fin_three]; norm_num
+  rw [ofDetNeZero_toMatrix]; norm_num [-Matrix.transpose_of, Matrix.inv_def, Matrix.det_fin_three]
 
-set_option backward.isDefEq.respectTransparency.types false in
 theorem Zad2b.C_to_B [Field K] [CharZero K] :
     B.toMatrix (C (K := K)) = !![1, 1, 0; 0, 1, 1; 1, 0, 1] := by
-  rw [ofDetNeZero_toMatrix]
-  simp [-Matrix.cons_transpose, Matrix.inv_def, Matrix.det_fin_three]; norm_num
+  rw [ofDetNeZero_toMatrix]; norm_num [-Matrix.transpose_of, Matrix.inv_def, Matrix.det_fin_three]
 
 noncomputable abbrev Zad2c.C [Field K] [CharZero K] :=
-  (Pi.basisFun K (Fin 3)).ofDetNeZero !![3, 3, 4; -1, 2, 2; 1, 1, 1]
+  (Pi.basisFun K (Fin 3)).ofDetNeZero (Matrix.of.symm !![3, 3, 4; -1, 2, 2; 1, 1, 1])
     (by simp [Matrix.det_fin_three]; norm_num)
 
-set_option backward.isDefEq.respectTransparency.types false in
 theorem Zad2c.B_to_C [Field K] [CharZero K] :
     C.toMatrix (Pi.basisFun K (Fin 3)) = (3⁻¹ : K) • !![0, -3, 3; -1, 1, 0; 2, 10, -9] := by
-  rw [ofDetNeZero_toMatrix]
-  simp [-Matrix.cons_transpose, Matrix.inv_def, Matrix.det_fin_three]; norm_num
+  rw [ofDetNeZero_toMatrix]; norm_num [-Matrix.transpose_of, Matrix.inv_def, Matrix.det_fin_three]
 
-set_option backward.isDefEq.respectTransparency.types false in
 theorem Zad2c.C_to_B [Field K] [CharZero K] :
     (Pi.basisFun K (Fin 3)).toMatrix (C (K := K)) = !![3, -1, 1; 3, 2, 1; 4, 2, 1] := by
-  simp [-Matrix.cons_transpose]
+  simp [-Matrix.transpose_of]
 
 abbrev Zad3a.F [Semiring R] : R × R →ₗ[R] R × R where
   toFun xy := (2 * xy.1 + xy.2, xy.2)
@@ -142,17 +138,16 @@ noncomputable abbrev Zad3b.B [Field K] [CharZero K] :=
     (by simp [Matrix.det_fin_two, toMatrix_apply])
 
 noncomputable abbrev Zad3b.C [CommRing R] :=
-  (Pi.basisFun R (Fin 3)).ofDetNeZero !![1, 1, 0; 0, 0, 1; 1, 0, 1]
+  (Pi.basisFun R (Fin 3)).ofDetNeZero (Matrix.of.symm !![1, 1, 0; 0, 0, 1; 1, 0, 1])
     (by simp [Matrix.det_fin_three])
 
 open Zad3b in
-set_option backward.isDefEq.respectTransparency.types false in
 theorem Zad3b [Field K] [CharZero K] :
     LinearMap.toMatrix (R := K) B C F = !![4, 2; 3, 0; -6, 0] := by
   rw [LinearMap.toMatrix_eq_basisToMatrix, ofDetNeZero_toMatrix]
-  simp [-Matrix.cons_transpose, Matrix.inv_def, Matrix.det_fin_three]
+  simp [-Matrix.transpose_of, Matrix.inv_def, Matrix.det_fin_three]
   and_intros <;> (ext i; fin_cases i) <;>
-    simp [Matrix.vecMul_apply_eq_sum, Fin.sum_univ_three, toMatrix_apply] <;> norm_num
+    norm_num [Matrix.vecMul_apply_eq_sum, Fin.sum_univ_three, Function.swap]
 
 abbrev Zad3c.F [Ring R] : (Fin 3 → R) →ₗ[R] R × R where
   toFun xyz := (xyz 0 - xyz 1, xyz 1 - xyz 2)
@@ -160,14 +155,13 @@ abbrev Zad3c.F [Ring R] : (Fin 3 → R) →ₗ[R] R × R where
   map_smul' c x := by simp [mul_sub]
 
 noncomputable abbrev Zad3c.B [CommRing R] :=
-  (Pi.basisFun R (Fin 3)).ofDetNeZero !![1, 2, 2; 1, 1, 1; 1, 1, 2]
+  (Pi.basisFun R (Fin 3)).ofDetNeZero (Matrix.of.symm !![1, 2, 2; 1, 1, 1; 1, 1, 2])
     (by simp [Matrix.det_fin_three]; norm_num)
 
 noncomputable abbrev Zad3c.C [CommRing R] :=
   (Basis.finTwoProd R).ofDetNeZero ![(1, 1), (1, 0)] (by simp [Matrix.det_fin_two, toMatrix_apply])
 
 open Zad3c in
-set_option backward.isDefEq.respectTransparency.types false in
 theorem Zad3c [CommRing R] :
     LinearMap.toMatrix (R := R) B C F = !![0, 0, -1; -1, 0, 1] := by
   rw [LinearMap.toMatrix_eq_basisToMatrix, ofDetNeZero_toMatrix]
@@ -182,7 +176,7 @@ noncomputable def Zad5.F [CommSemiring R] : R[X]_4 →ₗ[R] R[X]_4 :=
 
 theorem Zad5.F_apply [CommSemiring R] {p : R[X]_4} : F (R := R) p = p.val.erase 3 := by
   ext i; rw [← (degreeLT.basis R 4).sum_repr p]
-  simp [F, Fin.sum_univ_four, coeff_erase, coeff_one, coeff_X]
+  simp [F, Fin.sum_univ_four, Finsupp.erase_apply, coeff_one, coeff_X]
   split_ifs <;> first | omega | simp
 
 noncomputable def Zad5.G [Field K] [CharZero K] : K[X]_4 →ₗ[K] K[X]_4 :=
@@ -204,7 +198,8 @@ theorem Zad5.G_values [Field K] [CharZero K] :
     convert congrArg Subtype.val (constr_basis (M' := K[X]_4) _ _ _ (2 : Fin 4));
     convert congrArg Subtype.val (constr_basis (M' := K[X]_4) _ _ _ (3 : Fin 4))
   ]
-  all_goals simp [Fin.sum_univ_four]; all_goals ac_nf
+  all_goals simp [Fin.sum_univ_four]
+  all_goals ac_nf
 
 theorem Zad5.toMatrix_G [Field K] [CharZero K] :
     LinearMap.toMatrix (degreeLT.basis K 4) (degreeLT.basis K 4) G =

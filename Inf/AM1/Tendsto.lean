@@ -210,10 +210,16 @@ theorem _root_.tendsto_const_mul_atTop_of_neg {C : K} (h : C < 0) :
 
 /-! `Mathlib.Topology.Algebra.Order.Field` -/
 
-variable [Semifield K] [LinearOrder K] [IsStrictOrderedRing K]
-  [TopologicalSpace K] [OrderTopology K] in
+section variable [Semifield K] [LinearOrder K] [IsStrictOrderedRing K]
+          [TopologicalSpace K] [OrderTopology K]
+
 theorem inv_atTop₀ {f : α → K} (h : Tendsto f l atTop) : Tendsto (fun x => (f x)⁻¹) l (𝓝 0) :=
   h.inv_tendsto_atTop
+
+theorem inv_nhdsGT_zero {f : α → K} (h : Tendsto f l (𝓝[>] 0)) :
+    Tendsto (fun x => (f x)⁻¹) l atTop := h.inv_tendsto_nhdsGT_zero
+
+end
 
 variable [Field K] [LinearOrder K] [IsStrictOrderedRing K]
   [TopologicalSpace K] [OrderTopology K] in

@@ -237,7 +237,7 @@ noncomputable def Zad5a.basis_sum : Module.Basis (Fin 3) ℚ (V1 + V2) := by
   · simp [linearIndependent_finSucc, Fin.tail_def, mem_span_singleton, mem_span_pair]
   · simp [eq_top_iff', mem_span_triple, mem_sup]
     simp [V1, V2, ofLinearComb]
-    intro v x h1 h2 y h3 h4 h; exists v 2 - v 1, v 1 - v 0, v 0; subst h
+    intro v x h1 h2 h3 h4; exists v 2 + x 2 - (v 1 + x 1), v 1 + x 1 - (v 0 + x 0), v 0 + x 0
     ext i; fin_cases i <;> simp; grind
 
 /-- `![8, 5, 6, -1]` spans `V1 ⊓ V2`. -/
@@ -269,8 +269,7 @@ noncomputable def Zad5b.basis_v2 : Module.Basis (Fin 2) ℚ V2 := by
     · exists 2, -1, 0; norm_num
   · simp [LinearIndependent.pair_iff]
     rw [show 0 = !![(0 : ℚ), 0; 0, 0] from (Matrix.etaExpand_eq _).symm]; simp
-  · simp [eq_top_iff', mem_span_pair, V2, mem_span_triple]
-    intro m x y z h; exists m 0 0, m 0 1; subst h; simp; ring
+  · simp [eq_top_iff', mem_span_pair, V2, mem_span_triple]; intros; ring
 
 /-- `!![1, 1; 0, 1]`, `!![0, 1; 1, 1]`, and `!![1, 0; 0, 1]` are a basis for V1 + V2. -/
 noncomputable def Zad5b.basis_sum : Module.Basis (Fin 3) ℚ (V1 + V2) := by
@@ -293,10 +292,8 @@ noncomputable def Zad5b.basis_inf : Module.Basis (Fin 1) ℚ ↥(V1 ⊓ V2) := b
     simpa [V1, V2, mem_span_pair, mem_span_triple] using
       ⟨⟨4 / 11, -1 / 11, by norm_num⟩, 2, -1, 0, by norm_num⟩
   · simp [Matrix.eta_fin_two 0]
-  · simp [eq_top_iff', mem_span_singleton,
-      V1, V2, mem_span_pair, mem_span_triple]
-    intro m a b h1 c d e h2; exists m 0 0
-    rw [m.eta_fin_two] at *; simp at *; grind
+  · simp [eq_top_iff', mem_span_singleton, V1, V2, mem_span_pair, mem_span_triple]
+    intro a b c d e h1 h2 h3 h4; grind
 
 theorem Zad6 {R : Type*} {M : Type*} [Ring R] [AddCommGroup M] [Module R M] {s t : Submodule R M}
     (h : s + t = ⊤) : s ⊓ t = ⊥ ↔ ∀ v : M, ∃! v' : s × t, v = v'.1 + v'.2 := by

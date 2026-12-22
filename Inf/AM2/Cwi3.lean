@@ -20,8 +20,8 @@ theorem Zad1a :
     volume (regionBetween (fun x => x ^ 2 / 2) (fun x => (x ^ 2 + 1)⁻¹) (Set.Icc (-1) 1))
     = NNReal.pi / 2 - 1 / 3 := calc
   volume (regionBetween (fun x => x ^ 2 / 2) (fun x => (x ^ 2 + 1)⁻¹) (Set.Icc (-1) 1))
-  _ = .ofReal (∫ x in Set.Icc (-1) 1, (x ^ 2 + 1)⁻¹ - x ^ 2 / 2) :=
-    volume_regionBetween_eq_integral (Continuous.integrableOn_Icc (by fun_prop))
+  _ = .ofReal (∫ x in Set.Icc (-1) 1, (x ^ 2 + 1)⁻¹ - x ^ 2 / 2) := by -- otherwise it timeouts
+    exact volume_regionBetween_eq_integral (Continuous.integrableOn_Icc (by fun_prop))
       (Continuous.integrableOn_Icc (by fun_prop (disch := intro x; positivity)))
       measurableSet_Icc fun x => Zad1a_bounds.mpr
   _ = .ofReal (∫ x in -1..1, (x ^ 2 + 1)⁻¹ - x ^ 2 / 2) := by

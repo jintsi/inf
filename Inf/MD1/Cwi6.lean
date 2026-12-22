@@ -133,9 +133,9 @@ theorem Zad4 [Nonempty α] {F : Finset (Finset α)}
   suffices Maximal (fun s => (SetLike.coe s).Intersecting) (F.compls) by
     rw [← Zad3 this, card_compls]
   revert hF; unfold Maximal; apply And.imp
-  · simp [Set.Intersecting, not_disjoint_iff_nonempty_inter, ← compl_union, nonempty_iff_ne_empty]
+  · simp [Set.Intersecting, not_disjoint_iff_nonempty_inter, ← compl_ne_univ_iff_nonempty]
   · intro h s hs; rw [← compls_subset_iff, compls_subset_iff]
-    apply h; simp [-mem_compls, forall_mem_compls, ← compl_inter]
+    apply h; simp [-mem_compls, forall_mem_compls, ← compl_inf]
     simpa [Set.Intersecting, disjoint_iff_inter_eq_empty] using hs
 
 theorem Zad5i_le (hF : Pairwise fun x y => ∃ s ∈ F, ¬(x ∈ s ↔ y ∈ s)) :

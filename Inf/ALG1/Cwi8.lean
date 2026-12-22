@@ -236,7 +236,7 @@ theorem ZadD4g_range [CommRing R] :
     (Matrix.toLin' !![1, 0, 0, 0; 0, 0, 0, 0; 2, 0, 0, 1; 1, 0, 0, 0]).range
     = span R {![1, 0, 0, 1], ![0, 0, 1, 0]} := by
   simp [Submodule.ext_iff, Fin.exists_fin_succ_pi, mem_span_pair, Fin.forall_fin_succ_pi]
-  intro a b c rfl; use c - 2 * a; simp
+  intro a b; use b - 2 * a; simp
 
 theorem ZadD4h_ker [CommRing R] :
     (Matrix.toLin' !![1, 0, 0, 1; 0, 1, 1, 0; 1, 1, 1, 1; 1, 2, 2, 1]).ker

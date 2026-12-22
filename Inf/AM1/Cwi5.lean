@@ -67,7 +67,7 @@ theorem Zad8 {f : ℝ → ℝ} {f' x : ℝ} (h : HasDerivAt f f' x) :
 
 theorem Zad9_ne_zero {x : ℝ} (hne : x ≠ 0) :
     HasDerivAt (fun x => x ^ 2 * sin x⁻¹) (2 * x * sin (1 / x) - cos (1 / x)) x := by
-  convert! (hasDerivAt_pow 2 x).fun_mul (hasDerivAt_inv hne).sin using 1; simp; field
+  convert (hasDerivAt_pow 2 x).fun_mul (hasDerivAt_inv hne).sin using 1; simp; field
 
 theorem Zad9_zero : HasDerivAt (fun x => x ^ 2 * sin x⁻¹) 0 0 := by
   rw [hasDerivAt_iff_tendsto_slope, slope_fun_def_field]; ring_nf

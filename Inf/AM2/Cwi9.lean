@@ -178,7 +178,6 @@ theorem Zad1b : ∫ p in {(x, y) : ℝ × ℝ | x ^ 2 + y ^ 2 ≤ 1 ∧ x ≤ y 
     simp; apply Set.notMem_uIcc_of_lt <;> simp [Zad1b_cos_add_sin_pos ht]
   _ = 1 - π / 4 := by simp; ring
 
-set_option backward.isDefEq.respectTransparency.types false in
 theorem Zad1c : ∫ p in {(x, y) : ℝ × ℝ | y ≤ x ^ 2 + y ^ 2 ∧ x ^ 2 + y ^ 2 ≤ 2 * y ∧ 0 ≤ x},
     p.1 * p.2 ^ 2 = 31 / 40 := calc
   ∫ p in {(x, y) : ℝ × ℝ | y ≤ x ^ 2 + y ^ 2 ∧ x ^ 2 + y ^ 2 ≤ 2 * y ∧ 0 ≤ x}, p.1 * p.2 ^ 2
@@ -245,7 +244,7 @@ theorem _root_.region_between_cc_ae_eq_regionBetween [MeasurableSpace α] {μ : 
     {p : α × ℝ | p.1 ∈ s ∧ p.2 ∈ Set.Icc (f p.1) (g p.1)}
     =ᵐ[μ.prod volume] regionBetween f g s := by
   rw [Set.ofPred_and, regionBetween, Set.ofPred_and]
-  apply EventuallyEqSet.rfl.inter; unfold EventuallyEqSet EventuallyEq
+  apply EventuallyEqSet.rfl.inter; unfold EventuallyEqSet
   rw [Measure.ae_prod_iff_ae_ae (by simp; fun_prop)]
   filter_upwards with x using Ioo_ae_eq_Icc.symm
 
@@ -262,8 +261,8 @@ theorem Zad2a : volume {(x, y) : ℝ × ℝ | y ^ 2 ≤ 1 - x ∧ y ^ 2 ≤ x / 
     apply measure_congr; rw [Measure.volume_eq_prod]
     convert region_between_cc_ae_eq_regionBetween ?_ ?_ using 1; rfl
     infer_instance; all_goals fun_prop
-  _ = .ofReal (∫ y in Set.Icc (-1) 1, 1 - y ^ 2 - (2 * y ^ 2 - 2)) :=
-    volume_regionBetween_eq_integral (Continuous.integrableOn_Icc (by fun_prop))
+  _ = .ofReal (∫ y in Set.Icc (-1) 1, 1 - y ^ 2 - (2 * y ^ 2 - 2)) := by
+    exact volume_regionBetween_eq_integral (Continuous.integrableOn_Icc (by fun_prop))
       (Continuous.integrableOn_Icc (by fun_prop)) measurableSet_Icc fun y ⟨h1, h2⟩ => by nlinarith
   _ = .ofReal (∫ y in -1..1, 1 - y ^ 2 - (2 * y ^ 2 - 2)) := by
     rw [integral_of_le, integral_Icc_eq_integral_Ioc]; simp
@@ -274,7 +273,7 @@ theorem _root_.region_between_oc_ae_eq_cc' {s : Set α} [MeasurableSpace α] {μ
     {p : ℝ × α | p.2 ∈ s ∧ p.1 ∈ Set.Ioc (f p.2) (g p.2)} =ᵐ[volume.prod μ]
     {p : ℝ × α | p.2 ∈ s ∧ p.1 ∈ Set.Icc (f p.2) (g p.2)} := by
   rw [Set.ofPred_and, Set.ofPred_and]
-  apply EventuallyEqSet.rfl.inter; unfold EventuallyEqSet EventuallyEq
+  apply EventuallyEqSet.rfl.inter; unfold EventuallyEqSet
   rw [Measure.ae_prod_iff_ae_ae (by simp; fun_prop), Measure.ae_ae_comm (by simp; fun_prop)]
   filter_upwards with x using Ioc_ae_eq_Icc
 
@@ -325,7 +324,8 @@ theorem Zad2b :
     apply region_between_oc_ae_eq_cc' (g := fun t => √(cos t ^ 2 - sin t ^ 2)) measurable_zero
     fun_prop
   _ = .ofReal (∫ t in -π / 4..π / 4, ∫ r in 0..√(cos t ^ 2 - sin t ^ 2), r) := by
-    congr 1; exact integral_normal_domain_cc' (g := fun t => √(cos t ^ 2 - sin t ^ 2))
+    congr 1
+    exact integral_normal_domain_cc' (f := fun _ => 0) (g := fun t => √(cos t ^ 2 - sin t ^ 2))
       continuous_zero.continuousOn (by fun_prop) (by linarith [pi_pos]) (by simp) continuousOn_fst
   _ = .ofReal ((∫ t in -π / 4..π / 4, (cos t ^ 2 - sin t ^ 2)) / 2) := by
     simp; congr 2; apply intervalIntegral.integral_congr; intro t ht; apply sq_sqrt

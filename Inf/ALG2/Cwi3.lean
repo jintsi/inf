@@ -38,9 +38,9 @@ theorem Zad1b : (Submodule.span ℝ {![1, 1, 0], ![0, 1, (1 : ℝ)]})ᗮ = ℝ �
   ext v; simp [Submodule.mem_orthogonal, Submodule.mem_span_pair, Submodule.mem_span_singleton]
   constructor
   · intro h; use -v 1; ext i; fin_cases i <;> simp
-    · specialize h ![3, 2, -1] 3 (-1) (by norm_num); simp at h; linarith
-    · specialize h ![1, 0, -1] 1 (-1) (by simp); simp at h; linarith
-  · rintro ⟨a, rfl⟩ _ x z rfl; simp; ring
+    · specialize h 3 (-1); simp at h; linarith
+    · specialize h 1 (-1); simp at h; linarith
+  · rintro ⟨a, rfl⟩ x z; simp; ring
 
 open Cwi2.Zad3 in
 theorem Zad2 [Fintype n] [DecidableEq n] : SymmMatrix n ℝ ⟂ SkewSymmMatrix n ℝ := by
@@ -71,11 +71,11 @@ noncomputable def core : Core ℝ ℝ[X] where
     apply ContinuousOn.intervalIntegrable <;> fun_prop
   smul_left p q c := by simp [mul_assoc]
   definite p := by
-    simp [← sq]; rw [intervalIntegral.integral_eq_zero_iff_of_le_of_nonneg_ae zero_le_one]
+    rw [intervalIntegral.integral_eq_zero_iff_of_le_of_nonneg_ae zero_le_one]
     · intro h; have := MeasureTheory.Measure.eqOn_Ioc_of_ae_eq _ h (by fun_prop) (by fun_prop)
       apply eq_zero_of_infinite_isRoot; apply (Set.Ioc_infinite one_pos).mono
       simp_all [Set.EqOn, Set.subset_def]
-    · filter_upwards; simp; bound
+    · filter_upwards; simp [← sq]; bound
     · apply ContinuousOn.intervalIntegrable; fun_prop
 
 noncomputable scoped instance normedAddCommGroup : NormedAddCommGroup ℝ[X] :=
@@ -93,7 +93,8 @@ lemma inner_degreeLT_eq {p q : ℝ[X]_n} : ⟪p, q⟫ =
   simp [inner_eq_integral, eval_eq_sum_degreeLTEquiv p.prop, eval_eq_sum_degreeLTEquiv q.prop,
     degreeLTEquiv, Fin.sum_univ_eq_sum_range fun i => _ * _, Finset.sum_mul_sum]
   rw [intervalIntegral.integral_finsetSum fun i hi =>
-    ContinuousOn.intervalIntegrable (by fun_prop)]; congr! with i hi
+    ContinuousOn.intervalIntegrable (by apply Continuous.continuousOn; fun_prop)]
+  congr! with i hi
   rw [intervalIntegral.integral_finsetSum fun j hj =>
     ContinuousOn.intervalIntegrable (by fun_prop)]; congr! with j hj
   simp [mul_assoc, ← mul_left_comm (q.val.coeff j), ← pow_add]; ring
@@ -105,14 +106,13 @@ theorem second : (gramSchmidt ℝ (degreeLT.basis ℝ 3) 1).val = X - C 2⁻¹ :
   rw [gramSchmidt_def, ← Fintype.sum_ite_mem]
   norm_num [Submodule.starProjection_singleton, ← real_inner_self_eq_norm_sq, first,
     Finset.sum_range_succ, coeff_one, coeff_X, smul_eq_C_mul, -inner_self_eq_norm_sq_to_K,
-    -Submodule.coe_inner, -ClosedSubmodule.coe_inner, -Submodule.norm_coe]
+    -Submodule.coe_inner, -Submodule.norm_coe]
 
 theorem third : (gramSchmidt ℝ (degreeLT.basis ℝ 3) 2).val = X ^ 2 - X + C 6⁻¹ := by
   rw [gramSchmidt_def, ← Fintype.sum_ite_mem]
   norm_num [Submodule.starProjection_singleton, ← real_inner_self_eq_norm_sq, Fin.sum_univ_succ,
     Fin.lt_def, first, second, Finset.sum_range_succ, coeff_one, coeff_X, smul_eq_C_mul,
-    -Submodule.coe_inner, -ClosedSubmodule.coe_inner, -Submodule.norm_coe,
-    -inner_self_eq_norm_sq_to_K]
+    -Submodule.coe_inner, -Submodule.norm_coe, -inner_self_eq_norm_sq_to_K]
   rw [show C (1 / 6 : ℝ) = C 2⁻¹ - C 3⁻¹ by norm_num [← C_sub]]; ring_nf
 
 end Zad6

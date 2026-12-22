@@ -58,7 +58,7 @@ noncomputable def _root_.Real.cbrt := fun r : ℝ => r ^ (3⁻¹ : ℝ)
 open Real
 
 theorem Zad5b : Tendsto (fun n : ℕ => n * (cbrt (n ^ 3 + n) - n)) atTop (𝓝 (1 / 3)) := by
-  apply Tendsto.congr'; symm; simp [EventuallyEq]; use 1; intro n hn; calc
+  apply Tendsto.congr'; simp [EventuallyEq]; use 1; intro n hn; symm; calc
     n * (cbrt (n ^ 3 + n) - n) = n * (n * (cbrt (1 + (↑n ^ 2)⁻¹) - 1)) := by
       congr; rw [mul_sub, mul_one, cbrt, cbrt]; congr
       apply eq_mul_of_mul_inv_eq₀ (by positivity)
@@ -123,7 +123,7 @@ theorem Zad7_sup {a : ℕ → ℝ} (h : Tendsto a atTop (𝓝 0))
 theorem Zad7_inf {a : ℕ → ℝ} (h : Tendsto a atTop (𝓝 0))
     (hp : ∀ n, 0 < a n) : iInf a ∉ Set.range a := by
   suffices iInf a = 0 by simpa [this] using fun n => ne_of_gt (hp n)
-  exact IsGLB.ciInf_eq (IsGLB.range_of_tendsto (fun n => (hp n).le) h)
+  exact IsGLB.iInf_eq (IsGLB.range_of_tendsto (fun n => (hp n).le) h)
 
 theorem Zad10 {a : ℕ → ℝ} (h : Tendsto a atTop atBot) :
     Tendsto (fun n => (1 + 1 / a n) ^ a n) atTop (𝓝 (exp 1)) := by
